@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Documents API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/v1
+    description: development
+paths:
+  /documents:
+    post:
+      operationId: uploadDocument
+      tags: [Documents]
+      description: Uploads a PDF document. The maximum file size is 10 MB (10,000,000 bytes).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file. Maximum file size is 10 MB (10,000,000 bytes).
+            encoding:
+              file:
+                contentType: application/pdf
+      responses:
+        "202":
+          description: Document stored.
+        "400": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "415": { $ref: "#/components/responses/Problem" }
+        "500": { $ref: "#/components/responses/Problem" }
+components:
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: URI identifying the problem type.
+        title:
+          type: string
+          description: Short, human-readable summary of the problem.
+        status:
+          type: integer
+          description: HTTP status code for this occurrence.
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence.
+        instance:
+          type: string
+          format: uri-reference
+          description: URI identifying this specific occurrence of the problem.
+  responses:
+    Problem:
+      description: Error response.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

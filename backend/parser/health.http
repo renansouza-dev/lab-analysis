@@ -1,0 +1,23 @@
+@baseUrl = http://localhost:8080
+
+### Liveness
+GET {{baseUrl}}/health
+Accept: application/json
+
+###
+
+### Startup
+GET {{baseUrl}}/startup
+Accept: application/json
+
+###
+
+### Readiness
+GET {{baseUrl}}/ready
+Accept: application/json
+
+###
+
+### Health detalhado
+GET {{baseUrl}}/health/detailed
+Accept: application/json

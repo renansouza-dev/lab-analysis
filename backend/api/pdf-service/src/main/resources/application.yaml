@@ -1,0 +1,42 @@
+app:
+  storage:
+    directory: ${DOCUMENTS_DIR:./data/documents}
+
+spring:
+  application:
+    name: pdf-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/appdb
+    username: user
+    password: pass
+  flyway:
+    locations: classpath:db/migration/common,classpath:db/migration/{vendor}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+management:
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+  tracing:
+    sampling:
+      probability: 1.0
+  metrics:
+    distribution:
+      percentiles-histogram:
+        document.storage: true
+        http.server.requests: true
+        jdbc: true
