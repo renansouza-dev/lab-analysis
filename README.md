@@ -74,7 +74,3 @@ Each application documents how to build, run and test it, plus its configuration
 ## A note on privacy
 
 Lab results are health data. Logs and traces must never contain file names, patient names or document contents; documents are identified by their content hash only.
-
-## License
-
-Not defined yet.
