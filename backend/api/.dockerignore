@@ -1,0 +1,16 @@
+# Build output and VCS
+**/target/
+.git/
+.gitignore
+.github/
+.idea/
+**/.DS_Store
+**/.env*
+**/*.log
+**/data/
+**/.idea/
+**/.vscode/
+**/*.md
+Dockerfile
+.dockerignore
+docker-compose*.yml

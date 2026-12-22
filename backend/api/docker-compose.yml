@@ -1,0 +1,53 @@
+services:
+  grafana-lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+      - "4318:4318"
+      - "4317:4317"
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB not defined}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER not defined}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD not defined}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d \"$${POSTGRES_DB}\"" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    image: com.renansouza/lab-analysis:latest
+    build: .
+    depends_on:
+      grafana-lgtm:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    container_name: pdf-service
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?}
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://grafana-lgtm:4318/v1/metrics
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm:4318/v1/logs
+      DOCUMENTS_DIR: ${DOCUMENTS_DIR:?}
+    ports:
+      - "8080:8080"
